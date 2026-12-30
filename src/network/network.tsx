@@ -1,6 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Page, Text } from '../components/primitives';
+import { useDebugTheme } from '../theme/ThemeContext';
+import { onColor } from '../theme/theme';
 import type { DebugPlugin } from '../types';
 
 export type NetworkPluginOptions = {
@@ -12,7 +14,10 @@ export type NetworkPluginOptions = {
 };
 
 type NetworkLoggerModule = {
-  default: React.ComponentType<{ compact?: boolean }>;
+  default: React.ComponentType<{
+    compact?: boolean;
+    theme?: { colors: Record<string, string> };
+  }>;
   startNetworkLogging?: (options?: Record<string, unknown>) => void;
   clearRequests?: () => void;
   getRequests?: () => unknown[];
@@ -63,6 +68,7 @@ export function networkPlugin(options: NetworkPluginOptions = {}): DebugPlugin {
   const compact = options.compact ?? true;
 
   function NetworkPage() {
+    const { colors } = useDebugTheme();
     const mod = loadNetworkLogger();
     if (!mod?.default) {
       return <MissingNetworkLogger />;
@@ -71,7 +77,20 @@ export function networkPlugin(options: NetworkPluginOptions = {}): DebugPlugin {
     return (
       <Page title={title} scroll={false} padded={false}>
         <View style={{ flex: 1 }}>
-          <Logger compact={compact} />
+          <Logger
+            compact={compact}
+            theme={{
+              colors: {
+                background: colors.background,
+                card: colors.surface,
+                text: colors.text,
+                muted: colors.textMuted,
+                link: colors.primary,
+                secondary: colors.primary,
+                onSecondary: onColor(colors.primary),
+              },
+            }}
+          />
         </View>
       </Page>
     );

@@ -17,11 +17,13 @@ export type DebugThemeColors = {
   surface: string;
   text: string;
   textMuted: string;
+  /** Brand color. `action` follows it unless set. */
   primary: string;
   danger: string;
   border: string;
-  /** Filled action buttons (home page entries, `Button`). */
+  /** Filled buttons. Defaults to `primary`. */
   action: string;
+  /** Label on `action`. Defaults to black or white, whichever reads better. */
   onAction: string;
 };
 
@@ -37,6 +39,8 @@ export type DebugThemeFonts = {
 export type DebugThemeTokens = {
   colors: DebugThemeColors;
   fonts: DebugThemeFonts;
+  /** Corner radius of cards, buttons and inputs. */
+  radius: number;
 };
 
 export type DebugThemeMode = 'light' | 'dark' | 'system';
@@ -47,6 +51,7 @@ export type DebugThemeConfig = {
   mode?: DebugThemeMode;
   colors?: Partial<DebugThemeColors>;
   fonts?: Partial<DebugThemeFonts>;
+  radius?: number;
 };
 
 export type ShakeSubscribe = (onShake: () => void) => () => void;

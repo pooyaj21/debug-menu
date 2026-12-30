@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { ListItem, Page, Section, Text } from '../components/primitives';
+import { Card, ListItem, Page, Section, Text } from '../components/primitives';
 import { useDebugTheme } from '../theme/ThemeContext';
 import type { DebugPlugin } from '../types';
 
@@ -35,7 +35,7 @@ export function environmentPlugin(
     return (
       <Page title={options.title ?? 'Environment'}>
         <Section title="Environments">
-          <View>
+          <Card>
             {options.list.map((item) => {
               const isSelected = item.id === selected;
               return (
@@ -50,7 +50,9 @@ export function environmentPlugin(
                         height: 22,
                         borderRadius: 11,
                         borderWidth: 2,
-                        borderColor: theme.colors.text,
+                        borderColor: isSelected
+                          ? theme.colors.primary
+                          : theme.colors.textMuted,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
@@ -61,7 +63,7 @@ export function environmentPlugin(
                             width: 12,
                             height: 12,
                             borderRadius: 6,
-                            backgroundColor: theme.colors.text,
+                            backgroundColor: theme.colors.primary,
                           }}
                         />
                       ) : null}
@@ -75,9 +77,11 @@ export function environmentPlugin(
                 />
               );
             })}
-          </View>
+          </Card>
         </Section>
-        <Text muted>Current: {labelOf(selected)}</Text>
+        <Text muted style={{ paddingHorizontal: 16 }}>
+          Current: {labelOf(selected)}
+        </Text>
       </Page>
     );
   }

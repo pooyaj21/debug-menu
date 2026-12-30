@@ -58,6 +58,7 @@ export function useTapTrigger(_options?: unknown): () => void {
 
 export const Page = ({ children }: { children?: ReactNode }) => <>{children}</>;
 export const Header = () => null;
+export const Card = ({ children }: { children?: ReactNode }) => <>{children}</>;
 export const ListItem = () => null;
 export const Row = ListItem;
 export const Button = () => null;

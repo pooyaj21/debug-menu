@@ -4,11 +4,20 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Share, TextInput, View } from 'react-native';
+import { Share, View } from 'react-native';
 import { DebugPressable } from '../components/DebugPressable';
-import { Button, ListItem, Page, Text } from '../components/primitives';
+import {
+  Button,
+  Card,
+  HeaderButton,
+  ListItem,
+  Page,
+  SearchInput,
+  Text,
+} from '../components/primitives';
 import { useDebugMenu } from '../menuContext';
 import { useDebugTheme } from '../theme/ThemeContext';
+import { onColor } from '../theme/theme';
 import type { DebugPlugin } from '../types';
 
 export type ConvexPluginOptions = {
@@ -605,15 +614,13 @@ function DetailPage() {
   return (
     <Page
       title={title}
-      right={
-        <DebugPressable onPress={() => shareText(json)} hitSlop={8}>
-          <Text style={{ fontSize: 16 }}>Share</Text>
-        </DebugPressable>
-      }
+      right={<HeaderButton label="Share" onPress={() => shareText(json)} />}
     >
-      <Text mono selectable style={{ fontSize: 13 }}>
-        {json}
-      </Text>
+      <Card style={{ padding: 16 }}>
+        <Text mono selectable style={{ fontSize: 13 }}>
+          {json}
+        </Text>
+      </Card>
       <Button label="Copy / Share JSON" onPress={() => shareText(json)} />
     </Page>
   );
@@ -653,30 +660,10 @@ function ListPage({ title }: { title: string }) {
     <Page
       title={title}
       right={
-        !isEmpty ? (
-          <DebugPressable onPress={onClear} hitSlop={8}>
-            <Text style={{ color: theme.colors.primary, fontSize: 16 }}>
-              Clear
-            </Text>
-          </DebugPressable>
-        ) : undefined
+        !isEmpty ? <HeaderButton label="Clear" onPress={onClear} /> : undefined
       }
     >
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Search"
-        placeholderTextColor={theme.colors.textMuted}
-        style={{
-          borderWidth: 1,
-          borderColor: theme.colors.border,
-          backgroundColor: theme.colors.surface,
-          color: theme.colors.text,
-          borderRadius: 10,
-          paddingHorizontal: 12,
-          paddingVertical: 10,
-        }}
-      />
+      <SearchInput value={query} onChangeText={setQuery} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {FILTERS.map((item) => {
           const selected = item.key === filter;
@@ -694,7 +681,7 @@ function ListPage({ title }: { title: string }) {
                 backgroundColor: selected
                   ? theme.colors.primary
                   : theme.colors.surface,
-                borderRadius: 16,
+                borderRadius: theme.radius,
                 paddingHorizontal: 12,
                 paddingVertical: 6,
               }}
@@ -702,7 +689,9 @@ function ListPage({ title }: { title: string }) {
               <Text
                 style={{
                   fontSize: 13,
-                  color: selected ? theme.colors.onAction : theme.colors.text,
+                  color: selected
+                    ? onColor(theme.colors.primary)
+                    : theme.colors.text,
                 }}
               >
                 {item.label}
@@ -715,7 +704,7 @@ function ListPage({ title }: { title: string }) {
         filteredFrames.length === 0 ? (
           <Text muted>No frames yet.</Text>
         ) : (
-          <View>
+          <Card>
             {filteredFrames.map((frame) => (
               <ListItem
                 key={frame.id}
@@ -729,12 +718,12 @@ function ListPage({ title }: { title: string }) {
                 }
               />
             ))}
-          </View>
+          </Card>
         )
       ) : filteredEntries.length === 0 ? (
         <Text muted>No entries yet.</Text>
       ) : (
-        <View>
+        <Card>
           {filteredEntries.map((entry) => (
             <ListItem
               key={entry.id}
@@ -749,7 +738,7 @@ function ListPage({ title }: { title: string }) {
               }
             />
           ))}
-        </View>
+        </Card>
       )}
     </Page>
   );

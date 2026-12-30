@@ -1,6 +1,6 @@
 import React from 'react';
-import { Share, View } from 'react-native';
-import { Button, ListItem, Page } from '../components/primitives';
+import { Share } from 'react-native';
+import { Button, Card, ListItem, Page } from '../components/primitives';
 import type { DebugPlugin } from '../types';
 
 export type InfoItems =
@@ -29,7 +29,7 @@ export function infoPlugin(options: InfoPluginOptions): DebugPlugin {
 
     return (
       <Page title={options.title ?? 'Info'}>
-        <View>
+        <Card>
           {entries.map(([key, value]) => (
             <ListItem
               key={key}
@@ -37,7 +37,7 @@ export function infoPlugin(options: InfoPluginOptions): DebugPlugin {
               subtitle={value == null ? '—' : String(value)}
             />
           ))}
-        </View>
+        </Card>
         <Button
           label="Copy all"
           onPress={() => {

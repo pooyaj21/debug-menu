@@ -3,12 +3,14 @@ import {
   ScrollView,
   StyleSheet,
   Text as RNText,
+  TextInput,
   View,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { useDebugTheme } from '../theme/ThemeContext';
+import { onColor } from '../theme/theme';
 import { DirectionContext, useDebugMenu } from '../menuContext';
 import { useSafeInsets } from '../optional';
 import type { DebugThemeTokens } from '../types';
@@ -95,6 +97,79 @@ function BackIcon({ color }: { color: string }) {
   );
 }
 
+/** Points to the end side: right in LTR, mirrored in RTL. */
+export function Chevron() {
+  const theme = useDebugTheme();
+  const direction = useContext(DirectionContext);
+  return (
+    <View
+      style={[
+        styles.chevron,
+        { borderColor: theme.colors.textMuted },
+        { transform: [{ rotate: direction === 'rtl' ? '-135deg' : '45deg' }] },
+      ]}
+    />
+  );
+}
+
+/** Text button for the `right` slot of `Page` / `Header`. */
+export function HeaderButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  const theme = useDebugTheme();
+  return (
+    <DebugPressable
+      accessibilityRole="button"
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [
+        styles.headerButton,
+        {
+          backgroundColor: theme.colors.surface,
+          borderRadius: theme.radius,
+          opacity: pressed ? 0.6 : 1,
+        },
+      ]}
+    >
+      <Text weight="medium">{label}</Text>
+    </DebugPressable>
+  );
+}
+
+export function SearchInput({
+  value,
+  onChangeText,
+}: {
+  value: string;
+  onChangeText: (value: string) => void;
+}) {
+  const theme = useDebugTheme();
+  return (
+    <TextInput
+      value={value}
+      onChangeText={onChangeText}
+      placeholder="Search"
+      accessibilityLabel="Search"
+      placeholderTextColor={theme.colors.textMuted}
+      autoCapitalize="none"
+      autoCorrect={false}
+      style={[
+        styles.search,
+        {
+          backgroundColor: theme.colors.surface,
+          color: theme.colors.text,
+          borderRadius: theme.radius,
+        },
+        fontFor(theme, 'regular'),
+      ]}
+    />
+  );
+}
+
 export function Header({ title, right }: { title: string; right?: ReactNode }) {
   const theme = useDebugTheme();
   const menu = useDebugMenu();
@@ -108,7 +183,11 @@ export function Header({ title, right }: { title: string; right?: ReactNode }) {
         hitSlop={8}
         style={({ pressed }) => [
           styles.backButton,
-          { backgroundColor: theme.colors.surface, opacity: pressed ? 0.6 : 1 },
+          {
+            backgroundColor: theme.colors.surface,
+            borderRadius: theme.radius,
+            opacity: pressed ? 0.6 : 1,
+          },
         ]}
       >
         <BackIcon color={theme.colors.text} />
@@ -190,7 +269,7 @@ export function Section({
   return (
     <View style={styles.section}>
       {title ? (
-        <Text muted weight="bold" style={styles.sectionTitle}>
+        <Text muted weight="medium" style={styles.sectionTitle}>
           {title}
         </Text>
       ) : null}
@@ -204,15 +283,39 @@ export function Section({
   );
 }
 
+/** Rounded surface that groups `ListItem`s or any other content. */
+export function Card({
+  children,
+  style,
+}: {
+  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const theme = useDebugTheme();
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.colors.surface, borderRadius: theme.radius },
+      ]}
+    >
+      <View style={[styles.cardContent, style]}>{children}</View>
+    </View>
+  );
+}
+
 export function ListItem({
   title,
   subtitle,
+  icon,
   right,
   onPress,
   destructive,
 }: {
   title: string;
   subtitle?: string;
+  icon?: ReactNode;
+  /** Defaults to a chevron when `onPress` is set. */
   right?: ReactNode;
   onPress?: () => void;
   destructive?: boolean;
@@ -220,6 +323,7 @@ export function ListItem({
   const theme = useDebugTheme();
   const content = (
     <View style={[styles.row, { borderBottomColor: theme.colors.border }]}>
+      {icon}
       <View style={styles.rowBody}>
         <Text
           weight="medium"
@@ -234,13 +338,14 @@ export function ListItem({
           </Text>
         ) : null}
       </View>
-      {right}
+      {right === undefined && onPress ? <Chevron /> : right}
     </View>
   );
 
   if (!onPress) return content;
   return (
     <DebugPressable
+      accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
     >
@@ -262,12 +367,13 @@ export function Button({
   label: string;
   onPress: () => void;
   destructive?: boolean;
-  /** Background color; wins over `destructive`. Label uses `onAction`. */
+  /** Background color; wins over `destructive`. The label turns black or white to stay readable. */
   color?: string;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
   const theme = useDebugTheme();
+  const fill = color ?? (destructive ? theme.colors.danger : undefined);
   return (
     <DebugPressable
       accessibilityRole="button"
@@ -275,15 +381,21 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor:
-            color ?? (destructive ? theme.colors.danger : theme.colors.action),
+          backgroundColor: fill ?? theme.colors.action,
+          borderRadius: theme.radius,
           opacity: pressed ? 0.8 : 1,
         },
         style,
       ]}
     >
       {icon}
-      <Text style={{ color: theme.colors.onAction, textAlign: 'center' }}>
+      <Text
+        weight="medium"
+        style={{
+          color: fill ? onColor(fill) : theme.colors.onAction,
+          textAlign: 'center',
+        }}
+      >
         {label}
       </Text>
     </DebugPressable>
@@ -304,7 +416,6 @@ const styles = StyleSheet.create({
   backButton: {
     width: 40,
     height: 40,
-    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -331,28 +442,39 @@ const styles = StyleSheet.create({
   iconHeadUp: { top: 8.5, transform: [{ rotate: '-45deg' }] },
   iconHeadDown: { top: 13.5, transform: [{ rotate: '45deg' }] },
   section: { gap: 10 },
-  sectionTitle: {
-    fontSize: 13,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+  sectionTitle: { fontSize: 13, paddingHorizontal: 16 },
+  note: { fontSize: 13, paddingHorizontal: 16 },
+  chevron: {
+    width: 8,
+    height: 8,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    // Keeps the drawn corner fixed; RTL would swap the right border.
+    direction: 'ltr',
   },
-  note: { fontSize: 12 },
+  headerButton: { paddingHorizontal: 12, paddingVertical: 8 },
+  search: { paddingHorizontal: 16, paddingVertical: 12, fontSize: 15 },
+  card: { overflow: 'hidden' },
+  // Pushes the last row's divider out of the clipped card.
+  cardContent: { marginBottom: -StyleSheet.hairlineWidth },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowBody: { flex: 1 },
-  rowSubtitle: { marginTop: 4, fontSize: 12 },
+  rowSubtitle: { marginTop: 2, fontSize: 13 },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    minHeight: 48,
     paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 10,
+    paddingHorizontal: 16,
   },
 });

@@ -4,11 +4,17 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Share, TextInput, View } from 'react-native';
-import { DebugPressable } from '../components/DebugPressable';
-import { Button, ListItem, Page, Text } from '../components/primitives';
+import { Share } from 'react-native';
+import {
+  Button,
+  Card,
+  HeaderButton,
+  ListItem,
+  Page,
+  SearchInput,
+  Text,
+} from '../components/primitives';
 import { useDebugMenu } from '../menuContext';
-import { useDebugTheme } from '../theme/ThemeContext';
 import type { DebugPlugin } from '../types';
 
 export type DebugLogEntryBase = {
@@ -116,18 +122,16 @@ export function createDebugLog<
     return (
       <Page
         title={options.getTitle(entry)}
-        right={
-          <DebugPressable onPress={() => shareText(json)} hitSlop={8}>
-            <Text style={{ fontSize: 16 }}>Share</Text>
-          </DebugPressable>
-        }
+        right={<HeaderButton label="Share" onPress={() => shareText(json)} />}
       >
         {options.renderDetail ? (
           options.renderDetail(entry)
         ) : (
-          <Text mono selectable style={{ fontSize: 13 }}>
-            {json}
-          </Text>
+          <Card style={{ padding: 16 }}>
+            <Text mono selectable style={{ fontSize: 13 }}>
+              {json}
+            </Text>
+          </Card>
         )}
         <Button label="Copy / Share JSON" onPress={() => shareText(json)} />
       </Page>
@@ -135,7 +139,6 @@ export function createDebugLog<
   }
 
   function ListPage() {
-    const theme = useDebugTheme();
     const menu = useDebugMenu();
     const entries = useEntries();
     const [query, setQuery] = useState('');
@@ -158,33 +161,15 @@ export function createDebugLog<
         title={options.title}
         right={
           entries.length > 0 ? (
-            <DebugPressable onPress={onClear} hitSlop={8}>
-              <Text style={{ color: theme.colors.primary, fontSize: 16 }}>
-                Clear
-              </Text>
-            </DebugPressable>
+            <HeaderButton label="Clear" onPress={onClear} />
           ) : undefined
         }
       >
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search"
-          placeholderTextColor={theme.colors.textMuted}
-          style={{
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
-            color: theme.colors.text,
-            borderRadius: 10,
-            paddingHorizontal: 12,
-            paddingVertical: 10,
-          }}
-        />
+        <SearchInput value={query} onChangeText={setQuery} />
         {filtered.length === 0 ? (
           <Text muted>No entries yet.</Text>
         ) : (
-          <View>
+          <Card>
             {filtered.map((entry) => {
               const tags = options.getTags?.(entry);
               const time = (options.getTime ?? defaultTime)(entry);
@@ -207,7 +192,7 @@ export function createDebugLog<
                 />
               );
             })}
-          </View>
+          </Card>
         )}
       </Page>
     );

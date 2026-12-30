@@ -179,23 +179,28 @@ const customPlugin: DebugPlugin = {
 };
 ```
 
-Chrome primitives: `Page`, `Header`, `ListItem` / `Row`, `Button`, `Section`, `Text`.
+Chrome primitives: `Page`, `Header`, `Card`, `ListItem` / `Row`, `Button`, `Section`, `Text`.
 
 ## Theme
 
-Optional. Built-in light/dark with `mode: 'light' | 'dark' | 'system'` (default `system`). Partial token overrides are deep-merged:
+Optional. One color is enough to match your app:
 
 ```tsx
-<DebugMenuProvider
-  enabled
-  plugins={plugins}
-  theme={{
-    mode: 'system',
-    colors: { primary: '#2563eb', action: '#000000', onAction: '#ffffff' },
-    fonts: { regular: 'MyFont-Regular', medium: 'MyFont-Medium', bold: 'MyFont-Bold', mono: 'Menlo' },
-  }}
->
+<DebugMenuProvider enabled plugins={plugins} theme={{ colors: { primary: '#ff5a1f' } }}>
 ```
+
+Buttons, selected states and the network page follow `primary`; labels on it turn black or white, whichever reads better. Everything else is optional too:
+
+```tsx
+theme={{
+  mode: 'system', // 'light' | 'dark' | 'system' (default)
+  radius: 16, // cards, buttons, inputs; default 12, 0 for square
+  colors: { primary: '#ff5a1f', background: '#fff8f5' },
+  fonts: { regular: 'MyFont-Regular', medium: 'MyFont-Medium', bold: 'MyFont-Bold', mono: 'Menlo' },
+}}
+```
+
+All color tokens: `background`, `surface`, `text`, `textMuted`, `primary`, `danger`, `border`, `action` (filled buttons, defaults to `primary`), `onAction`. An override applies to both light and dark, so pin `mode` when you change `background`, `surface` or `text`.
 
 ## Direction
 

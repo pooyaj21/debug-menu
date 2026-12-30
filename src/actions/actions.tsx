@@ -60,7 +60,11 @@ export function actionsPlugin(options: ActionsPluginOptions): DebugPlugin {
                 key={action.label}
                 label={action.label}
                 destructive={action.destructive}
-                color={action.color}
+                // Neutral by default, so colored and destructive ones stand out.
+                color={
+                  action.color ??
+                  (action.destructive ? undefined : theme.colors.surface)
+                }
                 onPress={() => {
                   if (action.confirm) {
                     setPending(action);
@@ -87,13 +91,15 @@ export function actionsPlugin(options: ActionsPluginOptions): DebugPlugin {
               style={{
                 width: '100%',
                 maxWidth: 360,
-                borderRadius: 12,
+                borderRadius: theme.radius,
                 padding: 20,
                 gap: 16,
                 backgroundColor: theme.colors.surface,
               }}
             >
-              <Text style={{ fontSize: 17, fontWeight: '700' }}>Confirm</Text>
+              <Text weight="bold" style={{ fontSize: 17 }}>
+                Confirm
+              </Text>
               <Text muted>
                 {typeof pending?.confirm === 'string'
                   ? pending.confirm
@@ -114,9 +120,7 @@ export function actionsPlugin(options: ActionsPluginOptions): DebugPlugin {
                     if (pending) void run(pending);
                   }}
                 >
-                  <Text
-                    style={{ color: theme.colors.danger, fontWeight: '700' }}
-                  >
+                  <Text weight="bold" style={{ color: theme.colors.danger }}>
                     Confirm
                   </Text>
                 </DebugPressable>

@@ -1,5 +1,15 @@
 # @pj21/debug-menu
 
+## Unreleased
+
+### Minor Changes
+
+- New default look: grouped cards on a soft background in light and dark. The home page lists plugins as rows with the badge and a chevron on the right, and `actionsPlugin` buttons are neutral unless colored or destructive.
+- One color themes the menu: `colors.action` now follows `colors.primary`, and labels on colored fills turn black or white for contrast. New `theme.radius` for cards, buttons and inputs. The network page follows the theme.
+- New `Card` primitive for custom pages. `ListItem` takes an `icon`, has horizontal padding, and shows a chevron when pressable without `right`.
+- `plugin.icon` now sits on `surface` instead of a filled button; recolor icons drawn for the old black button.
+- Fixed the selected feature-flag choice being white on near-white in dark mode, and custom fonts being ignored or double-weighted in some titles and search fields.
+
 ## 1.3.0
 
 ### Minor Changes

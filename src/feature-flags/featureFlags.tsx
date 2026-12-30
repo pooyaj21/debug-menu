@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { DebugPressable } from '../components/DebugPressable';
-import { Button, Page, Section, Text } from '../components/primitives';
+import { Button, Card, Page, Section, Text } from '../components/primitives';
 import { useDebugTheme } from '../theme/ThemeContext';
+import { onColor } from '../theme/theme';
 import type { DebugPlugin } from '../types';
 
 export type FeatureFlagItem = {
@@ -42,21 +43,9 @@ export function featureFlagsPlugin(
             {options.flags.map((flag) => {
               const override = options.get(flag.key);
               return (
-                <View
-                  key={flag.key}
-                  style={{
-                    gap: 8,
-                    padding: 14,
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: theme.colors.border,
-                    backgroundColor: theme.colors.surface,
-                  }}
-                >
-                  <Text style={{ fontWeight: '600' }}>
-                    {flag.label ?? flag.key}
-                  </Text>
-                  <Text muted style={{ fontSize: 12 }}>
+                <Card key={flag.key} style={{ gap: 8, padding: 16 }}>
+                  <Text weight="medium">{flag.label ?? flag.key}</Text>
+                  <Text muted style={{ fontSize: 13 }}>
                     {flag.key} · override{' '}
                     {override === undefined ? 'auto' : override ? 'on' : 'off'}
                   </Text>
@@ -66,6 +55,8 @@ export function featureFlagsPlugin(
                       return (
                         <DebugPressable
                           key={choice.label}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected }}
                           onPress={() => {
                             options.set(flag.key, choice.value);
                             refresh();
@@ -73,20 +64,22 @@ export function featureFlagsPlugin(
                           style={{
                             flex: 1,
                             paddingVertical: 10,
-                            borderRadius: 8,
+                            borderRadius: theme.radius,
                             borderWidth: 1,
                             alignItems: 'center',
                             borderColor: selected
-                              ? theme.colors.text
+                              ? theme.colors.primary
                               : theme.colors.border,
                             backgroundColor: selected
-                              ? theme.colors.text
+                              ? theme.colors.primary
                               : 'transparent',
                           }}
                         >
                           <Text
                             style={{
-                              color: selected ? '#ffffff' : theme.colors.text,
+                              color: selected
+                                ? onColor(theme.colors.primary)
+                                : theme.colors.text,
                             }}
                           >
                             {choice.label}
@@ -95,7 +88,7 @@ export function featureFlagsPlugin(
                       );
                     })}
                   </View>
-                </View>
+                </Card>
               );
             })}
           </View>

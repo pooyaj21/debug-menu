@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
+import { StyleSheet } from 'react-native';
 import { useDebugMenu, useDebugPlugins } from '../menuContext';
-import { Button, Page, Section, Text } from './primitives';
+import { Card, Chevron, ListItem, Page, Section, Text } from './primitives';
 import type { DebugPlugin } from '../types';
 
 function groupPlugins(plugins: DebugPlugin[]) {
@@ -27,22 +28,36 @@ export function HomePage() {
       ) : (
         groups.map(([section, items]) => (
           <Section key={section} title={section}>
-            {items.map((plugin) => {
-              const badge = plugin.badge?.();
-              return (
-                <Button
-                  key={plugin.id}
-                  label={
-                    badge != null ? `${plugin.title} (${badge})` : plugin.title
-                  }
-                  icon={plugin.icon}
-                  onPress={() => menu.push(plugin.id)}
-                />
-              );
-            })}
+            <Card>
+              {items.map((plugin) => {
+                const badge = plugin.badge?.();
+                return (
+                  <ListItem
+                    key={plugin.id}
+                    title={plugin.title}
+                    icon={plugin.icon}
+                    right={
+                      badge != null ? (
+                        <>
+                          <Text muted numberOfLines={1} style={styles.badge}>
+                            {badge}
+                          </Text>
+                          <Chevron />
+                        </>
+                      ) : undefined
+                    }
+                    onPress={() => menu.push(plugin.id)}
+                  />
+                );
+              })}
+            </Card>
           </Section>
         ))
       )}
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  badge: { maxWidth: '50%' },
+});
