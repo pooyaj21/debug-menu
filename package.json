@@ -82,6 +82,20 @@
       "require": "./lib/commonjs/actions/index.js",
       "default": "./lib/commonjs/actions/index.js"
     },
+    "./storage": {
+      "types": "./lib/typescript/storage/index.d.ts",
+      "react-native": "./src/storage/index.ts",
+      "import": "./lib/module/storage/index.js",
+      "require": "./lib/commonjs/storage/index.js",
+      "default": "./lib/commonjs/storage/index.js"
+    },
+    "./report": {
+      "types": "./lib/typescript/report/index.d.ts",
+      "react-native": "./src/report/index.ts",
+      "import": "./lib/module/report/index.js",
+      "require": "./lib/commonjs/report/index.js",
+      "default": "./lib/commonjs/report/index.js"
+    },
     "./shake": {
       "types": "./lib/typescript/shake/index.d.ts",
       "react-native": "./src/shake/index.ts",
@@ -128,6 +142,12 @@
       ],
       "actions": [
         "lib/typescript/actions/index.d.ts"
+      ],
+      "storage": [
+        "lib/typescript/storage/index.d.ts"
+      ],
+      "report": [
+        "lib/typescript/report/index.d.ts"
       ],
       "shake": [
         "lib/typescript/shake/index.d.ts"

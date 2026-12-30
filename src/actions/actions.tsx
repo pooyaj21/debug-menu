@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, View } from 'react-native';
-import { DebugPressable } from '../components/DebugPressable';
-import { Button, Page, Section, Text } from '../components/primitives';
+import { Button, ConfirmDialog, Page, Section } from '../components/primitives';
 import { useDebugTheme } from '../theme/ThemeContext';
 import type { DebugPlugin } from '../types';
 
@@ -77,57 +75,18 @@ export function actionsPlugin(options: ActionsPluginOptions): DebugPlugin {
           </Section>
         ))}
 
-        <Modal visible={pending != null} transparent animationType="fade">
-          <View
-            style={{
-              flex: 1,
-              backgroundColor: 'rgba(0,0,0,0.4)',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 24,
-            }}
-          >
-            <View
-              style={{
-                width: '100%',
-                maxWidth: 360,
-                borderRadius: theme.radius,
-                padding: 20,
-                gap: 16,
-                backgroundColor: theme.colors.surface,
-              }}
-            >
-              <Text weight="bold" style={{ fontSize: 17 }}>
-                Confirm
-              </Text>
-              <Text muted>
-                {typeof pending?.confirm === 'string'
-                  ? pending.confirm
-                  : `Run "${pending?.label}"?`}
-              </Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end',
-                  gap: 16,
-                }}
-              >
-                <DebugPressable onPress={() => setPending(null)}>
-                  <Text>Cancel</Text>
-                </DebugPressable>
-                <DebugPressable
-                  onPress={() => {
-                    if (pending) void run(pending);
-                  }}
-                >
-                  <Text weight="bold" style={{ color: theme.colors.danger }}>
-                    Confirm
-                  </Text>
-                </DebugPressable>
-              </View>
-            </View>
-          </View>
-        </Modal>
+        <ConfirmDialog
+          visible={pending != null}
+          message={
+            typeof pending?.confirm === 'string'
+              ? pending.confirm
+              : `Run "${pending?.label}"?`
+          }
+          onCancel={() => setPending(null)}
+          onConfirm={() => {
+            if (pending) void run(pending);
+          }}
+        />
       </Page>
     );
   }

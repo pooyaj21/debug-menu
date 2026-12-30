@@ -4,7 +4,7 @@ In-app **debug menu** for **Expo / React Native**. Pure JavaScript — no native
 
 - Own page stack, no react-navigation dependency. On iOS with `react-native-screens` installed it is a native stack: pages slide in from the right and swipe back from anywhere. On Android, and without it, a plain JS stack in a `<Modal>`
 - Safe-area aware via `react-native-safe-area-context` (approximate fallback insets without it)
-- Built-in plugins: log, analytics events, network, Convex, environment, feature flags, info, actions
+- Built-in plugins: log, analytics events, network, Convex, environment, feature flags, info, storage, bug report, actions
 - Optional peers only: `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `expo-sensors`
 - Production exclusion via `withDebugMenu` → noop entry
 
@@ -130,9 +130,59 @@ export const api = logAxios(create({ baseURL }));
 const apiFetch = logFetch(fetch);
 ```
 
-Each call has an overview, its request and response (headers and body), and can be shared as text or as a cURL command. `networkPlugin({ maxRequests: 50 })` sets how many are kept; bodies are cut at 250,000 characters. Headers are shown and shared as sent, auth tokens included.
+Each call has an overview, its request and response (headers and body), and can be shared as text or as a cURL command. `networkPlugin({ maxRequests: 50 })` sets how many are kept; bodies are cut at 250,000 characters. "Share" hides passwords, tokens and similar secrets; "Share as cURL" keeps them, so the command works.
 
 In production (`withDebugMenu` → noop entry) both return what you pass in, so no `__DEV__` guard is needed. Without `withDebugMenu`, guard them yourself.
+
+### Storage
+
+Shows what the app has saved. Everything is view-only until you allow more, per store or per key:
+
+```tsx
+import { storagePlugin } from '@pj21/debug-menu/storage';
+
+storagePlugin({
+  stores: [
+    {
+      title: 'App',
+      storage: AsyncStorage,
+      canEdit: (key) => key.startsWith('settings'),
+      canDelete: true,
+    },
+    {
+      title: 'Secure',
+      // SecureStore can't list its keys, so name them.
+      storage: {
+        getAllKeys: () => ['access_token'],
+        getItem: (key) => SecureStore.getItemAsync(key),
+        removeItem: (key) => SecureStore.deleteItemAsync(key),
+      },
+    },
+  ],
+  onDeleteAllData: async () => {
+    DebugMenu.close();
+    await resetApp();
+  },
+});
+```
+
+`onDeleteAllData` adds a **Delete all data** button, like "Clear data" in Android's app settings. After a confirmation it deletes every key of every store above, whatever `canDelete` says, then calls your function to reset what is still in memory. Stores without `removeItem`, files and data you don't list are not touched.
+
+### Bug report
+
+```tsx
+import { reportPlugin, buildReport } from '@pj21/debug-menu/report';
+
+reportPlugin({
+  title: 'MyApp bug report',
+  info: () => ({ Version: '1.0.0', Environment: env, Screen: pathname }),
+});
+
+// Same report from an error screen:
+Share.share({ message: buildReport({ info, error, componentStack }) });
+```
+
+The report holds the platform, your `info` and the last API calls recorded by `logAxios` / `logFetch`, with secrets hidden; failed calls include their bodies. `buildReport` returns an empty string in production (noop).
 
 ### Convex
 
@@ -162,6 +212,8 @@ In production (`withDebugMenu` → noop entry) `loggedWebSocket` is the plain `W
 | `/environment`   | `environmentPlugin`                                                                            | Select env via adapter callbacks                                                                  |
 | `/feature-flags` | `featureFlagsPlugin`                                                                           | Auto / On / Off overrides                                                                         |
 | `/info`          | `infoPlugin`                                                                                   | Key/value dump + share all                                                                        |
+| `/storage`       | `storagePlugin`                                                                                | View, edit or delete saved values; delete all data                                                |
+| `/report`        | `reportPlugin`, `buildReport`                                                                  | Shareable bug report: device, info, last API calls, error                                         |
 | `/actions`       | `actionsPlugin`                                                                                | Buttons (any color) in sections, optional confirm                                                 |
 
 Plugins receive app data only through the adapter options — the provider can sit above app contexts.

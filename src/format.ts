@@ -21,3 +21,12 @@ export function byteLength(text: string): number {
   }
   return bytes;
 }
+
+/** Indented JSON, or the text unchanged when it isn't JSON. */
+export function prettyJson(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2);
+  } catch {
+    return text;
+  }
+}

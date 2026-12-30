@@ -9,8 +9,23 @@ import { featureFlagsPlugin } from '@pj21/debug-menu/feature-flags';
 import { infoPlugin } from '@pj21/debug-menu/info';
 import { actionsPlugin } from '@pj21/debug-menu/actions';
 import { createDebugLog } from '@pj21/debug-menu/log';
+import { reportPlugin } from '@pj21/debug-menu/report';
+import { storagePlugin } from '@pj21/debug-menu/storage';
 
 const apiFetch = logFetch(fetch);
+
+// Stands in for AsyncStorage, which a real app passes as `storage` directly.
+const saved = new Map([
+  ['settings.language', 'en'],
+  ['settings.filters', '{"sort":"price","inStock":true}'],
+  ['user.id', '42'],
+]);
+const demoStorage = {
+  getAllKeys: () => [...saved.keys()],
+  getItem: (key: string) => saved.get(key),
+  setItem: (key: string, value: string) => saved.set(key, value),
+  removeItem: (key: string) => saved.delete(key),
+};
 
 const notesLog = createDebugLog<{ message: string }>({
   id: 'notes',
@@ -89,6 +104,23 @@ export default function App() {
           heavyLoad: heavyLoad ? 'on' : 'off',
         }),
       }),
+      storagePlugin({
+        stores: [
+          {
+            title: 'App',
+            storage: demoStorage,
+            canEdit: (key) => key.startsWith('settings.'),
+            canDelete: (key) => key.startsWith('settings.'),
+          },
+        ],
+        onDeleteAllData: () => {
+          setEnv('stage');
+          setOverrides({});
+          setBootCount(0);
+          DebugMenu.close();
+        },
+      }),
+      reportPlugin({ info: () => ({ Environment: env }) }),
       actionsPlugin({
         actions: [
           {

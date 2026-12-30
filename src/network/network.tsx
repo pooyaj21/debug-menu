@@ -10,7 +10,7 @@ import {
   Section,
   Text,
 } from '../components/primitives';
-import { byteLength, formatTime, shareText } from '../format';
+import { byteLength, formatTime, prettyJson, shareText } from '../format';
 import { useDebugMenu } from '../menuContext';
 import { useDebugTheme } from '../theme/ThemeContext';
 import type { DebugPlugin } from '../types';
@@ -22,6 +22,7 @@ import {
   toCurl,
   type NetworkRequest,
 } from './recorder';
+import { redactRequest } from './redact';
 
 export type NetworkPluginOptions = {
   id?: string;
@@ -75,14 +76,6 @@ function formatSize(bytes: number) {
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`;
 }
 
-function pretty(body: string) {
-  try {
-    return JSON.stringify(JSON.parse(body), null, 2);
-  } catch {
-    return body;
-  }
-}
-
 function rowSubtitle(request: NetworkRequest) {
   return [
     splitUrl(request.url).host,
@@ -121,7 +114,8 @@ function overview(request: NetworkRequest): Array<[string, string]> {
   return rows.filter((row): row is [string, string] => row[1] !== undefined);
 }
 
-function toText(request: NetworkRequest) {
+function toText(raw: NetworkRequest) {
+  const request = redactRequest(raw);
   const lines = (rows: Array<[string, string]>) =>
     rows.map(([key, value]) => `${key}: ${value}`).join('\n');
   const part = (
@@ -130,7 +124,7 @@ function toText(request: NetworkRequest) {
     body: string | undefined,
   ) =>
     `--- ${title} ---\n${lines(Object.entries(headers))}\n\n${
-      body === undefined ? '(no body)' : pretty(body)
+      body === undefined ? '(no body)' : prettyJson(body)
     }`;
   return [
     lines(overview(request)),
@@ -162,7 +156,7 @@ function Message({
   body?: string;
 }) {
   const text = useMemo(
-    () => (body === undefined ? undefined : pretty(body)),
+    () => (body === undefined ? undefined : prettyJson(body)),
     [body],
   );
   const headerRows = Object.entries(headers);

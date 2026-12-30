@@ -1,5 +1,6 @@
 import React, { useContext, type ReactNode } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text as RNText,
@@ -12,7 +13,7 @@ import {
 import { useDebugTheme } from '../theme/ThemeContext';
 import { onColor } from '../theme/theme';
 import { DirectionContext, useDebugMenu } from '../menuContext';
-import { useSafeInsets } from '../optional';
+import { getGestureHandler, useSafeInsets } from '../optional';
 import type { DebugThemeTokens } from '../types';
 import { DebugPressable } from './DebugPressable';
 
@@ -167,6 +168,67 @@ export function SearchInput({
         fontFor(theme, 'regular'),
       ]}
     />
+  );
+}
+
+export function ConfirmDialog({
+  visible,
+  message,
+  confirmLabel = 'Confirm',
+  onCancel,
+  onConfirm,
+}: {
+  visible: boolean;
+  message: string;
+  confirmLabel?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const theme = useDebugTheme();
+  // On Android a Modal is its own window, so taps need their own gesture root.
+  const Root = getGestureHandler()?.GestureHandlerRootView ?? View;
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onCancel}
+    >
+      <Root style={styles.dialogBackdrop}>
+        <View
+          style={[
+            styles.dialog,
+            {
+              backgroundColor: theme.colors.surface,
+              borderRadius: theme.radius,
+            },
+          ]}
+        >
+          <Text weight="bold" style={{ fontSize: 17 }}>
+            Confirm
+          </Text>
+          <Text muted>{message}</Text>
+          <View style={styles.dialogButtons}>
+            <DebugPressable
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={onCancel}
+            >
+              <Text>Cancel</Text>
+            </DebugPressable>
+            <DebugPressable
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={onConfirm}
+            >
+              <Text weight="bold" style={{ color: theme.colors.danger }}>
+                {confirmLabel}
+              </Text>
+            </DebugPressable>
+          </View>
+        </View>
+      </Root>
+    </Modal>
   );
 }
 
@@ -497,6 +559,19 @@ const styles = StyleSheet.create({
   },
   headerButton: { paddingHorizontal: 12, paddingVertical: 8 },
   search: { paddingHorizontal: 16, paddingVertical: 12, fontSize: 15 },
+  dialogBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  dialog: { width: '100%', maxWidth: 360, padding: 20, gap: 16 },
+  dialogButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 24,
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
   card: { overflow: 'hidden' },

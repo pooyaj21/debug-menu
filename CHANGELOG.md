@@ -10,6 +10,9 @@
 
 ### Minor Changes
 
+- New `/storage` subpath: `storagePlugin` shows saved values, view-only unless `canEdit` / `canDelete` allow more per store or key. `onDeleteAllData` adds a "Delete all data" button.
+- New `/report` subpath: `reportPlugin` shares a bug report with your info and the last API calls, and `buildReport` builds the same text for error screens. Secrets are hidden.
+- Fixed the Android back button not closing the confirm dialog, and gave the dialog its own gesture root so its buttons get taps on Android.
 - New default look: grouped cards on a soft background in light and dark. The home page lists plugins as rows with the badge and a chevron on the right, and `actionsPlugin` buttons are neutral unless colored or destructive.
 - One color themes the menu: `colors.action` now follows `colors.primary`, and labels on colored fills turn black or white for contrast. New `theme.radius` for cards, buttons and inputs.
 - New `Card` primitive for custom pages. `ListItem` takes an `icon`, has horizontal padding, and shows a chevron when pressable without `right`.

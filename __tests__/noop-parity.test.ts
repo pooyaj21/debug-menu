@@ -30,6 +30,9 @@ const EXPECTED_KEYS = [
   'featureFlagsPlugin',
   'infoPlugin',
   'actionsPlugin',
+  'storagePlugin',
+  'reportPlugin',
+  'buildReport',
   'subscribeToShake',
   'withDebugMenu',
 ] as const;

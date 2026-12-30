@@ -127,6 +127,17 @@ export function actionsPlugin(_options?: unknown) {
   return emptyPlugin('actions', 'Actions');
 }
 
+export function storagePlugin(_options?: unknown) {
+  return emptyPlugin('storage', 'Storage');
+}
+
+export function reportPlugin(_options?: unknown) {
+  return emptyPlugin('report', 'Bug report');
+}
+export function buildReport(_options?: unknown): string {
+  return '';
+}
+
 export function subscribeToShake(_onShake: () => void, _options?: unknown) {
   return () => undefined;
 }
