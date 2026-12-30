@@ -27,6 +27,12 @@ npm install react-native-network-logger
 | React        | 18+     |
 | React Native | 0.74+   |
 
+React Native 0.74–0.78 needs [`withDebugMenu`](#production-exclusion-via-metro) in `metro.config.js` for the subpath imports to resolve. On React Native 0.88 use `react-native-network-logger` 3+; 2.x makes Metro warn about `XHRInterceptor`.
+
+### `fetch` on Expo SDK 56+
+
+The Network page records XHR. From SDK 56, Expo's global `fetch` is `expo/fetch`, which doesn't use XHR, so those requests are missing (axios and other XHR clients still show). To log them, set `EXPO_PUBLIC_USE_RN_FETCH=1` where the menu is enabled; it switches the app back to React Native's `fetch`, which has no response streaming.
+
 ## Quick start
 
 ```tsx
@@ -134,7 +140,7 @@ const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
 const plugins = [networkPlugin(), convexPlugin() /* … */];
 ```
 
-In production (`withDebugMenu` → noop entry) `loggedWebSocket` is the plain `WebSocket`, so no `__DEV__` guard is needed. `ConvexHttpClient` and HTTP actions use `fetch` and still appear in the Network page.
+In production (`withDebugMenu` → noop entry) `loggedWebSocket` is the plain `WebSocket`, so no `__DEV__` guard is needed. `ConvexHttpClient` and HTTP actions use `fetch` and appear in the Network page (on Expo SDK 56+, see [`fetch`](#fetch-on-expo-sdk-56)).
 
 ## Plugins
 

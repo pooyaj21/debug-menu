@@ -1,6 +1,6 @@
 {
   "name": "@pj21/debug-menu",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "publishConfig": {
     "access": "public"
   },
@@ -20,71 +20,71 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "react-native": "./src/index.ts",
       "types": "./lib/typescript/index.d.ts",
+      "react-native": "./src/index.ts",
       "import": "./lib/module/index.js",
       "require": "./lib/commonjs/index.js",
       "default": "./lib/commonjs/index.js"
     },
     "./log": {
-      "react-native": "./src/log/index.ts",
       "types": "./lib/typescript/log/index.d.ts",
+      "react-native": "./src/log/index.ts",
       "import": "./lib/module/log/index.js",
       "require": "./lib/commonjs/log/index.js",
       "default": "./lib/commonjs/log/index.js"
     },
     "./events": {
-      "react-native": "./src/events/index.ts",
       "types": "./lib/typescript/events/index.d.ts",
+      "react-native": "./src/events/index.ts",
       "import": "./lib/module/events/index.js",
       "require": "./lib/commonjs/events/index.js",
       "default": "./lib/commonjs/events/index.js"
     },
     "./network": {
-      "react-native": "./src/network/index.ts",
       "types": "./lib/typescript/network/index.d.ts",
+      "react-native": "./src/network/index.ts",
       "import": "./lib/module/network/index.js",
       "require": "./lib/commonjs/network/index.js",
       "default": "./lib/commonjs/network/index.js"
     },
     "./convex": {
-      "react-native": "./src/convex/index.ts",
       "types": "./lib/typescript/convex/index.d.ts",
+      "react-native": "./src/convex/index.ts",
       "import": "./lib/module/convex/index.js",
       "require": "./lib/commonjs/convex/index.js",
       "default": "./lib/commonjs/convex/index.js"
     },
     "./environment": {
-      "react-native": "./src/environment/index.ts",
       "types": "./lib/typescript/environment/index.d.ts",
+      "react-native": "./src/environment/index.ts",
       "import": "./lib/module/environment/index.js",
       "require": "./lib/commonjs/environment/index.js",
       "default": "./lib/commonjs/environment/index.js"
     },
     "./feature-flags": {
-      "react-native": "./src/feature-flags/index.ts",
       "types": "./lib/typescript/feature-flags/index.d.ts",
+      "react-native": "./src/feature-flags/index.ts",
       "import": "./lib/module/feature-flags/index.js",
       "require": "./lib/commonjs/feature-flags/index.js",
       "default": "./lib/commonjs/feature-flags/index.js"
     },
     "./info": {
-      "react-native": "./src/info/index.ts",
       "types": "./lib/typescript/info/index.d.ts",
+      "react-native": "./src/info/index.ts",
       "import": "./lib/module/info/index.js",
       "require": "./lib/commonjs/info/index.js",
       "default": "./lib/commonjs/info/index.js"
     },
     "./actions": {
-      "react-native": "./src/actions/index.ts",
       "types": "./lib/typescript/actions/index.d.ts",
+      "react-native": "./src/actions/index.ts",
       "import": "./lib/module/actions/index.js",
       "require": "./lib/commonjs/actions/index.js",
       "default": "./lib/commonjs/actions/index.js"
     },
     "./shake": {
-      "react-native": "./src/shake/index.ts",
       "types": "./lib/typescript/shake/index.d.ts",
+      "react-native": "./src/shake/index.ts",
       "import": "./lib/module/shake/index.js",
       "require": "./lib/commonjs/shake/index.js",
       "default": "./lib/commonjs/shake/index.js"
@@ -95,8 +95,8 @@
       "default": "./src/metro/index.js"
     },
     "./noop": {
-      "react-native": "./src/noop/index.ts",
       "types": "./lib/typescript/noop/index.d.ts",
+      "react-native": "./src/noop/index.ts",
       "import": "./lib/module/noop/index.js",
       "require": "./lib/commonjs/noop/index.js",
       "default": "./lib/commonjs/noop/index.js"

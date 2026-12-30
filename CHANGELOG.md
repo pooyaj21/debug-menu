@@ -1,5 +1,13 @@
 # @pj21/debug-menu
 
+## 1.3.0
+
+### Minor Changes
+
+- Expo SDK 58 / React Native 0.88 / React 19.3 / TypeScript 6 support. Apps no longer type-check this package's raw source: every `exports` entry lists `types` before `react-native` (Metro still resolves the source), and the appearance listener accepts the `null` color scheme React Native 0.88 can send.
+- Fixed `Unable to resolve module @pj21/debug-menu/…` on React Native 0.74–0.78, where Metro ignores package `exports` by default: subpaths, and everything with `enabled: false`, failed to bundle. `withDebugMenu` now turns `exports` on for this package's imports only.
+- Documented: Metro's `XHRInterceptor` warning comes from `react-native-network-logger` 2.x (use 3+), and Expo SDK 56+ needs `EXPO_PUBLIC_USE_RN_FETCH=1` for global `fetch` calls to appear on the Network page.
+
 ## 1.2.0
 
 ### Minor Changes

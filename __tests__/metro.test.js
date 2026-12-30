@@ -22,6 +22,31 @@ describe('withDebugMenu', () => {
     expect(config.transformer.allowOptionalDependencies).toBe(false);
   });
 
+  it('turns on package exports for its own imports when Metro has them off', () => {
+    const config = withDebugMenu(
+      { resolver: { unstable_enablePackageExports: false } },
+      { enabled: true },
+    );
+    const context = {
+      unstable_enablePackageExports: false,
+      resolveRequest: jest.fn(),
+    };
+
+    config.resolver.resolveRequest(context, '@pj21/debug-menu/log', 'ios');
+    expect(context.resolveRequest).toHaveBeenLastCalledWith(
+      { ...context, unstable_enablePackageExports: true },
+      '@pj21/debug-menu/log',
+      'ios',
+    );
+
+    config.resolver.resolveRequest(context, 'react-native', 'ios');
+    expect(context.resolveRequest).toHaveBeenLastCalledWith(
+      context,
+      'react-native',
+      'ios',
+    );
+  });
+
   it('maps all package imports to noop when disabled', () => {
     const previous = jest.fn((context, moduleName, platform) => ({
       type: 'sourceFile',
@@ -47,7 +72,7 @@ describe('withDebugMenu', () => {
     );
 
     expect(context.resolveRequest).toHaveBeenCalledWith(
-      context,
+      { ...context, unstable_enablePackageExports: true },
       '@pj21/debug-menu/noop',
       'ios',
     );

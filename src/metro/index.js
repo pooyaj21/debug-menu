@@ -6,6 +6,10 @@ function isDebugMenuImport(moduleName) {
   );
 }
 
+function withExports(context) {
+  return Object.assign({}, context, { unstable_enablePackageExports: true });
+}
+
 /**
  * When `enabled` is false, every `@pj21/debug-menu` / `@pj21/debug-menu/*`
  * import resolves to the noop entry so production bundles stay inert.
@@ -15,22 +19,45 @@ function isDebugMenuImport(moduleName) {
  * does) so optional peers (`react-native-screens`,
  * `react-native-safe-area-context`, `react-native-gesture-handler`) may be
  * missing in bare RN apps.
+ *
+ * Before React Native 0.79 Metro ignores package `exports` by default, which
+ * the subpaths rely on, so they are turned on for this package's imports only.
  */
 function withDebugMenu(metroConfig, options) {
+  const previous = metroConfig.resolver && metroConfig.resolver.resolveRequest;
+
   if (!options || options.enabled) {
-    return Object.assign({}, metroConfig, {
+    const config = Object.assign({}, metroConfig, {
       transformer: Object.assign(
         { allowOptionalDependencies: true },
         metroConfig.transformer,
       ),
     });
-  }
 
-  const previous = metroConfig.resolver && metroConfig.resolver.resolveRequest;
+    if (
+      metroConfig.resolver &&
+      metroConfig.resolver.unstable_enablePackageExports === false
+    ) {
+      config.resolver = Object.assign({}, metroConfig.resolver, {
+        resolveRequest: (context, moduleName, platform) =>
+          (previous || context.resolveRequest)(
+            isDebugMenuImport(moduleName) ? withExports(context) : context,
+            moduleName,
+            platform,
+          ),
+      });
+    }
+
+    return config;
+  }
 
   const resolveRequest = (context, moduleName, platform) => {
     if (isDebugMenuImport(moduleName)) {
-      return context.resolveRequest(context, PACKAGE_NAME + '/noop', platform);
+      return context.resolveRequest(
+        withExports(context),
+        PACKAGE_NAME + '/noop',
+        platform,
+      );
     }
 
     if (previous) {

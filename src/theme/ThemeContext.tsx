@@ -6,7 +6,7 @@ import React, {
   useEffect,
   type ReactNode,
 } from 'react';
-import { Appearance, type ColorSchemeName } from 'react-native';
+import { Appearance } from 'react-native';
 import type { DebugThemeConfig, DebugThemeTokens } from '../types';
 import { resolveTheme } from './theme';
 
@@ -18,11 +18,9 @@ function useSystemScheme(): 'light' | 'dark' {
   );
 
   useEffect(() => {
-    const sub = Appearance.addChangeListener(
-      ({ colorScheme }: { colorScheme: ColorSchemeName }) => {
-        setScheme(colorScheme === 'dark' ? 'dark' : 'light');
-      },
-    );
+    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+      setScheme(colorScheme === 'dark' ? 'dark' : 'light');
+    });
     return () => sub.remove();
   }, []);
 
