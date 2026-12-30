@@ -4,20 +4,18 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Share, View } from 'react-native';
-import { DebugPressable } from '../components/DebugPressable';
 import {
   Button,
   Card,
+  Chips,
   HeaderButton,
   ListItem,
   Page,
   SearchInput,
   Text,
 } from '../components/primitives';
+import { byteLength, formatTime, shareText } from '../format';
 import { useDebugMenu } from '../menuContext';
-import { useDebugTheme } from '../theme/ThemeContext';
-import { onColor } from '../theme/theme';
 import type { DebugPlugin } from '../types';
 
 export type ConvexPluginOptions = {
@@ -518,34 +516,12 @@ function useConvexState() {
   return useSyncExternalStore(subscribe, getState, getState);
 }
 
-function formatTime(timestamp: number) {
-  return new Date(timestamp).toLocaleTimeString();
-}
-
 function stringify(value: unknown): string {
   try {
     return JSON.stringify(value, null, 2) ?? String(value);
   } catch {
     return String(value);
   }
-}
-
-function byteLength(text: string): number {
-  let bytes = 0;
-  for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i);
-    if (code < 0x80) bytes += 1;
-    else if (code < 0x800) bytes += 2;
-    else if (code >= 0xd800 && code < 0xdc00) {
-      bytes += 4;
-      i++;
-    } else bytes += 3;
-  }
-  return bytes;
-}
-
-function shareText(message: string) {
-  void Share.share({ message });
 }
 
 function entryTitle(entry: ConvexDebugEntry) {
@@ -627,7 +603,6 @@ function DetailPage() {
 }
 
 function ListPage({ title }: { title: string }) {
-  const theme = useDebugTheme();
   const menu = useDebugMenu();
   const { entries, frames } = useConvexState();
   const [query, setQuery] = useState('');
@@ -664,42 +639,7 @@ function ListPage({ title }: { title: string }) {
       }
     >
       <SearchInput value={query} onChangeText={setQuery} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {FILTERS.map((item) => {
-          const selected = item.key === filter;
-          return (
-            <DebugPressable
-              key={item.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => setFilter(item.key)}
-              style={{
-                borderWidth: 1,
-                borderColor: selected
-                  ? theme.colors.primary
-                  : theme.colors.border,
-                backgroundColor: selected
-                  ? theme.colors.primary
-                  : theme.colors.surface,
-                borderRadius: theme.radius,
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 13,
-                  color: selected
-                    ? onColor(theme.colors.primary)
-                    : theme.colors.text,
-                }}
-              >
-                {item.label}
-              </Text>
-            </DebugPressable>
-          );
-        })}
-      </View>
+      <Chips items={FILTERS} selected={filter} onSelect={setFilter} />
       {raw ? (
         filteredFrames.length === 0 ? (
           <Text muted>No frames yet.</Text>

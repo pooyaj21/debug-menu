@@ -85,7 +85,12 @@ export const eventsLog = createDebugLog();
 export function networkPlugin(_options?: unknown) {
   return emptyPlugin('network', 'Network');
 }
-export function startNetworkLogging(_options?: unknown) {}
+export function logAxios<T>(api: T): T {
+  return api;
+}
+export function logFetch(base: typeof fetch): typeof fetch {
+  return base;
+}
 export function clearNetworkLogs() {}
 export function getNetworkRequests<T = unknown>(): T[] {
   return [];

@@ -1,7 +1,9 @@
+export { networkPlugin } from './network';
+export type { NetworkPluginOptions } from './network';
 export {
-  networkPlugin,
-  startNetworkLogging,
-  clearNetworkLogs,
+  logAxios,
+  logFetch,
   getNetworkRequests,
-  type NetworkPluginOptions,
-} from './network';
+  clearNetworkLogs,
+} from './recorder';
+export type { NetworkRequest } from './recorder';

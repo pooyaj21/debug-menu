@@ -170,6 +170,49 @@ export function SearchInput({
   );
 }
 
+/** Single-choice row of pills: filters and tabs. */
+export function Chips<K extends string>({
+  items,
+  selected,
+  onSelect,
+}: {
+  items: Array<{ key: K; label: string }>;
+  selected: K;
+  onSelect: (key: K) => void;
+}) {
+  const theme = useDebugTheme();
+  const { primary, border, surface, text } = theme.colors;
+  return (
+    <View style={styles.chips}>
+      {items.map((item) => {
+        const active = item.key === selected;
+        return (
+          <DebugPressable
+            key={item.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onSelect(item.key)}
+            style={[
+              styles.chip,
+              {
+                borderColor: active ? primary : border,
+                backgroundColor: active ? primary : surface,
+                borderRadius: theme.radius,
+              },
+            ]}
+          >
+            <Text
+              style={{ fontSize: 13, color: active ? onColor(primary) : text }}
+            >
+              {item.label}
+            </Text>
+          </DebugPressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Header({ title, right }: { title: string; right?: ReactNode }) {
   const theme = useDebugTheme();
   const menu = useDebugMenu();
@@ -454,6 +497,8 @@ const styles = StyleSheet.create({
   },
   headerButton: { paddingHorizontal: 12, paddingVertical: 8 },
   search: { paddingHorizontal: 16, paddingVertical: 12, fontSize: 15 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
   card: { overflow: 'hidden' },
   // Pushes the last row's divider out of the clipped card.
   cardContent: { marginBottom: -StyleSheet.hairlineWidth },

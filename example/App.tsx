@@ -3,14 +3,14 @@ import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DebugMenu, DebugMenuProvider, TapTrigger } from '@pj21/debug-menu';
 import { eventsLog } from '@pj21/debug-menu/events';
-import { networkPlugin, startNetworkLogging } from '@pj21/debug-menu/network';
+import { logFetch, networkPlugin } from '@pj21/debug-menu/network';
 import { environmentPlugin } from '@pj21/debug-menu/environment';
 import { featureFlagsPlugin } from '@pj21/debug-menu/feature-flags';
 import { infoPlugin } from '@pj21/debug-menu/info';
 import { actionsPlugin } from '@pj21/debug-menu/actions';
 import { createDebugLog } from '@pj21/debug-menu/log';
 
-startNetworkLogging({ maxRequests: 50 });
+const apiFetch = logFetch(fetch);
 
 const notesLog = createDebugLog<{ message: string }>({
   id: 'notes',
@@ -51,7 +51,7 @@ export default function App() {
         });
         notesLog.log({ message: `Heavy load note ${stamp}-${i}` });
       }
-      void fetch(`https://httpbin.org/get?_=${stamp}`).catch(() => undefined);
+      void apiFetch(`https://httpbin.org/get?_=${stamp}`).catch(() => undefined);
     }, 100);
 
     return () => clearInterval(timer);
@@ -106,6 +106,15 @@ export default function App() {
                 params: { env },
                 channels: ['mixpanel'],
               }),
+          },
+          {
+            label: 'Send API request',
+            onPress: () =>
+              void apiFetch('https://httpbin.org/post', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ env }),
+              }).catch(() => undefined),
           },
           {
             label: 'Add note',

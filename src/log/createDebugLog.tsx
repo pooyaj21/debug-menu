@@ -4,7 +4,6 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Share } from 'react-native';
 import {
   Button,
   Card,
@@ -14,6 +13,7 @@ import {
   SearchInput,
   Text,
 } from '../components/primitives';
+import { formatTime, shareText } from '../format';
 import { useDebugMenu } from '../menuContext';
 import type { DebugPlugin } from '../types';
 
@@ -51,14 +51,6 @@ type Store<T> = {
   listeners: Set<() => void>;
   nextId: number;
 };
-
-function defaultTime(entry: DebugLogEntryBase) {
-  return new Date(entry.timestamp).toLocaleTimeString();
-}
-
-function shareText(message: string) {
-  void Share.share({ message });
-}
 
 export function createDebugLog<
   T extends Record<string, unknown> = Record<string, unknown>,
@@ -172,7 +164,8 @@ export function createDebugLog<
           <Card>
             {filtered.map((entry) => {
               const tags = options.getTags?.(entry);
-              const time = (options.getTime ?? defaultTime)(entry);
+              const time =
+                options.getTime?.(entry) ?? formatTime(entry.timestamp);
               const subtitleParts = [
                 options.getSubtitle?.(entry),
                 tags && tags.length > 0 ? tags.join(' · ') : undefined,

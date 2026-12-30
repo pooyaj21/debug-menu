@@ -2,10 +2,16 @@
 
 ## Unreleased
 
+### Major Changes
+
+- The Network page is now built in and records only the clients you wrap: `logAxios(axiosInstance)` and `logFetch(fetch)`. Each call shows an overview, request and response, and can be shared as text or cURL.
+- Removed `startNetworkLogging` and the `react-native-network-logger` peer; uninstall that package. `maxRequests` moved to `networkPlugin({ maxRequests })`, and ignore patterns are no longer needed. `networkPlugin`'s `compact` option is gone.
+- `getNetworkRequests()` returns this package's own `NetworkRequest` type and no longer takes a type argument. `method`, `url`, `status`, `duration`, `startTime`, `dataSent` and `response` keep their names.
+
 ### Minor Changes
 
 - New default look: grouped cards on a soft background in light and dark. The home page lists plugins as rows with the badge and a chevron on the right, and `actionsPlugin` buttons are neutral unless colored or destructive.
-- One color themes the menu: `colors.action` now follows `colors.primary`, and labels on colored fills turn black or white for contrast. New `theme.radius` for cards, buttons and inputs. The network page follows the theme.
+- One color themes the menu: `colors.action` now follows `colors.primary`, and labels on colored fills turn black or white for contrast. New `theme.radius` for cards, buttons and inputs.
 - New `Card` primitive for custom pages. `ListItem` takes an `icon`, has horizontal padding, and shows a chevron when pressable without `right`.
 - `plugin.icon` now sits on `surface` instead of a filled button; recolor icons drawn for the old black button.
 - Fixed the selected feature-flag choice being white on near-white in dark mode, and custom fonts being ignored or double-weighted in some titles and search fields.

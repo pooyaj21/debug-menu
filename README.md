@@ -5,7 +5,7 @@ In-app **debug menu** for **Expo / React Native**. Pure JavaScript — no native
 - Own page stack, no react-navigation dependency. On iOS with `react-native-screens` installed it is a native stack: pages slide in from the right and swipe back from anywhere. On Android, and without it, a plain JS stack in a `<Modal>`
 - Safe-area aware via `react-native-safe-area-context` (approximate fallback insets without it)
 - Built-in plugins: log, analytics events, network, Convex, environment, feature flags, info, actions
-- Optional peers only: `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `expo-sensors`, `react-native-network-logger`
+- Optional peers only: `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `expo-sensors`
 - Production exclusion via `withDebugMenu` → noop entry
 
 ## Installation
@@ -19,7 +19,6 @@ Optional (any expo-router / react-navigation app already has the first three). W
 ```sh
 npx expo install react-native-screens react-native-safe-area-context react-native-gesture-handler
 npx expo install expo-sensors
-npm install react-native-network-logger
 ```
 
 |              | Minimum |
@@ -27,26 +26,18 @@ npm install react-native-network-logger
 | React        | 18+     |
 | React Native | 0.74+   |
 
-React Native 0.74–0.78 needs [`withDebugMenu`](#production-exclusion-via-metro) in `metro.config.js` for the subpath imports to resolve. On React Native 0.88 use `react-native-network-logger` 3+; 2.x makes Metro warn about `XHRInterceptor`.
-
-### `fetch` on Expo SDK 56+
-
-The Network page records XHR. From SDK 56, Expo's global `fetch` is `expo/fetch`, which doesn't use XHR, so those requests are missing (axios and other XHR clients still show). To log them, set `EXPO_PUBLIC_USE_RN_FETCH=1` where the menu is enabled; it switches the app back to React Native's `fetch`, which has no response streaming.
+React Native 0.74–0.78 needs [`withDebugMenu`](#production-exclusion-via-metro) in `metro.config.js` for the subpath imports to resolve.
 
 ## Quick start
 
 ```tsx
 import { DebugMenuProvider, DebugMenu, TapTrigger } from '@pj21/debug-menu';
 import { eventsLog } from '@pj21/debug-menu/events';
-import { networkPlugin, startNetworkLogging } from '@pj21/debug-menu/network';
+import { networkPlugin } from '@pj21/debug-menu/network';
 import { environmentPlugin } from '@pj21/debug-menu/environment';
 import { featureFlagsPlugin } from '@pj21/debug-menu/feature-flags';
 import { infoPlugin } from '@pj21/debug-menu/info';
 import { actionsPlugin } from '@pj21/debug-menu/actions';
-
-if (__DEV__) {
-  startNetworkLogging({ maxRequests: 50 });
-}
 
 const plugins = [
   eventsLog.plugin,
@@ -125,9 +116,27 @@ eventsLog.log({
 });
 ```
 
+### Network
+
+The Network page records only the clients you wrap, so analytics, images and dev-server traffic never show up. Wrap an axios instance where you create it, before adding your own interceptors, so the log shows the headers actually sent and the untouched response:
+
+```ts
+import { create } from 'axios';
+import { logAxios, logFetch } from '@pj21/debug-menu/network';
+
+export const api = logAxios(create({ baseURL }));
+
+// Calls that use fetch (the global fetch is not changed):
+const apiFetch = logFetch(fetch);
+```
+
+Each call has an overview, its request and response (headers and body), and can be shared as text or as a cURL command. `networkPlugin({ maxRequests: 50 })` sets how many are kept; bodies are cut at 250,000 characters. Headers are shown and shared as sent, auth tokens included.
+
+In production (`withDebugMenu` → noop entry) both return what you pass in, so no `__DEV__` guard is needed. Without `withDebugMenu`, guard them yourself.
+
 ### Convex
 
-Convex runs queries, mutations and actions over a WebSocket, which the Network page (XHR) can't see. Pass `loggedWebSocket` to `ConvexReactClient` and add the Convex page: it lists queries (subscriptions and update counts), mutations and actions (args, result or error, duration, server log lines), connection and auth events, and the raw frames. Auth tokens are redacted.
+Convex runs queries, mutations and actions over a WebSocket, which the Network page can't see. Pass `loggedWebSocket` to `ConvexReactClient` and add the Convex page: it lists queries (subscriptions and update counts), mutations and actions (args, result or error, duration, server log lines), connection and auth events, and the raw frames. Auth tokens are redacted.
 
 ```tsx
 import { ConvexReactClient } from 'convex/react';
@@ -140,20 +149,20 @@ const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
 const plugins = [networkPlugin(), convexPlugin() /* … */];
 ```
 
-In production (`withDebugMenu` → noop entry) `loggedWebSocket` is the plain `WebSocket`, so no `__DEV__` guard is needed. `ConvexHttpClient` and HTTP actions use `fetch` and appear in the Network page (on Expo SDK 56+, see [`fetch`](#fetch-on-expo-sdk-56)).
+In production (`withDebugMenu` → noop entry) `loggedWebSocket` is the plain `WebSocket`, so no `__DEV__` guard is needed. `ConvexHttpClient` and HTTP actions use `fetch`; wrap it with [`logFetch`](#network) to see them.
 
 ## Plugins
 
-| Subpath          | Export                                                                                         | Purpose                                                                                                 |
-| ---------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/log`           | `createDebugLog`                                                                               | Generic ring-buffer log + list/detail UI                                                                |
-| `/events`        | `eventsLog`                                                                                    | Preset log for `{ name, params?, channels? }`                                                           |
-| `/network`       | `networkPlugin`, `startNetworkLogging`, `clearNetworkLogs`, `getNetworkRequests`               | Wraps `react-native-network-logger`; import these instead of the package so production stays free of it |
-| `/convex`        | `convexPlugin`, `loggedWebSocket`, `withConvexLogging`, `getConvexEvents`, `clearConvexEvents` | Records Convex WebSocket traffic: queries, mutations, actions, auth/connection events, raw frames       |
-| `/environment`   | `environmentPlugin`                                                                            | Select env via adapter callbacks                                                                        |
-| `/feature-flags` | `featureFlagsPlugin`                                                                           | Auto / On / Off overrides                                                                               |
-| `/info`          | `infoPlugin`                                                                                   | Key/value dump + share all                                                                              |
-| `/actions`       | `actionsPlugin`                                                                                | Buttons (any color) in sections, optional confirm                                                       |
+| Subpath          | Export                                                                                         | Purpose                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/log`           | `createDebugLog`                                                                               | Generic ring-buffer log + list/detail UI                                                          |
+| `/events`        | `eventsLog`                                                                                    | Preset log for `{ name, params?, channels? }`                                                     |
+| `/network`       | `networkPlugin`, `logAxios`, `logFetch`, `getNetworkRequests`, `clearNetworkLogs`              | API calls of the clients you wrap: headers, bodies, timing, cURL                                  |
+| `/convex`        | `convexPlugin`, `loggedWebSocket`, `withConvexLogging`, `getConvexEvents`, `clearConvexEvents` | Records Convex WebSocket traffic: queries, mutations, actions, auth/connection events, raw frames |
+| `/environment`   | `environmentPlugin`                                                                            | Select env via adapter callbacks                                                                  |
+| `/feature-flags` | `featureFlagsPlugin`                                                                           | Auto / On / Off overrides                                                                         |
+| `/info`          | `infoPlugin`                                                                                   | Key/value dump + share all                                                                        |
+| `/actions`       | `actionsPlugin`                                                                                | Buttons (any color) in sections, optional confirm                                                 |
 
 Plugins receive app data only through the adapter options — the provider can sit above app contexts.
 
