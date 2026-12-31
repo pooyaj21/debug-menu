@@ -13,6 +13,7 @@
 - New `/storage` subpath: `storagePlugin` shows saved values, view-only unless `canEdit` / `canDelete` allow more per store or key. `onDeleteAllData` adds a "Delete all data" button.
 - New `/links` subpath: `linksPlugin` opens a typed or listed deep link or route.
 - New `floatingButton` prop on `DebugMenuProvider`: an optional draggable button that opens the menu, with a gear or your own text.
+- `AGENTS.md`, shipped with the package: a guide for AI agents adding the menu to an app.
 - Buttons that open the share sheet now say "Share" instead of "Copy".
 - New `/report` subpath: `reportPlugin` shares a bug report with your info and the last API calls, and `buildReport` builds the same text for error screens. Secrets are hidden.
 - Fixed the Android back button not closing the confirm dialog, and gave the dialog its own gesture root so its buttons get taps on Android.

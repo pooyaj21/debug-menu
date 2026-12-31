@@ -8,6 +8,8 @@ In-app **debug menu** for **Expo / React Native**. Pure JavaScript — no native
 - Optional peers only: `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `expo-sensors`
 - Production exclusion via `withDebugMenu` → noop entry
 
+Using an AI coding agent? Point it to [AGENTS.md](AGENTS.md) (`node_modules/@pj21/debug-menu/AGENTS.md` in your app).
+
 ## Installation
 
 ```sh
@@ -121,10 +123,10 @@ eventsLog.log({
 The Network page records only the clients you wrap, so analytics, images and dev-server traffic never show up. Wrap an axios instance where you create it, before adding your own interceptors, so the log shows the headers actually sent and the untouched response:
 
 ```ts
-import { create } from 'axios';
+import axios from 'axios';
 import { logAxios, logFetch } from '@pj21/debug-menu/network';
 
-export const api = logAxios(create({ baseURL }));
+export const api = logAxios(axios.create({ baseURL }));
 
 // Calls that use fetch (the global fetch is not changed):
 const apiFetch = logFetch(fetch);
