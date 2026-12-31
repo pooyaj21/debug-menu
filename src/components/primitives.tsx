@@ -144,17 +144,22 @@ export function HeaderButton({
 export function SearchInput({
   value,
   onChangeText,
+  placeholder = 'Search',
+  onSubmit,
 }: {
   value: string;
   onChangeText: (value: string) => void;
+  placeholder?: string;
+  onSubmit?: () => void;
 }) {
   const theme = useDebugTheme();
   return (
     <TextInput
       value={value}
       onChangeText={onChangeText}
-      placeholder="Search"
-      accessibilityLabel="Search"
+      onSubmitEditing={onSubmit}
+      placeholder={placeholder}
+      accessibilityLabel={placeholder}
       placeholderTextColor={theme.colors.textMuted}
       autoCapitalize="none"
       autoCorrect={false}

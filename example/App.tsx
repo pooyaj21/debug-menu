@@ -8,6 +8,7 @@ import { environmentPlugin } from '@pj21/debug-menu/environment';
 import { featureFlagsPlugin } from '@pj21/debug-menu/feature-flags';
 import { infoPlugin } from '@pj21/debug-menu/info';
 import { actionsPlugin } from '@pj21/debug-menu/actions';
+import { linksPlugin } from '@pj21/debug-menu/links';
 import { createDebugLog } from '@pj21/debug-menu/log';
 import { reportPlugin } from '@pj21/debug-menu/report';
 import { storagePlugin } from '@pj21/debug-menu/storage';
@@ -66,7 +67,9 @@ export default function App() {
         });
         notesLog.log({ message: `Heavy load note ${stamp}-${i}` });
       }
-      void apiFetch(`https://httpbin.org/get?_=${stamp}`).catch(() => undefined);
+      void apiFetch(`https://httpbin.org/get?_=${stamp}`).catch(
+        () => undefined,
+      );
     }, 100);
 
     return () => clearInterval(timer);
@@ -120,13 +123,14 @@ export default function App() {
           DebugMenu.close();
         },
       }),
+      linksPlugin({
+        links: [{ label: 'React Native docs', url: 'https://reactnative.dev' }],
+      }),
       reportPlugin({ info: () => ({ Environment: env }) }),
       actionsPlugin({
         actions: [
           {
-            label: heavyLoad
-              ? 'Stop heavy JS load'
-              : 'Simulate heavy JS load',
+            label: heavyLoad ? 'Stop heavy JS load' : 'Simulate heavy JS load',
             color: heavyLoad ? '#b45309' : undefined,
             onPress: () => setHeavyLoad((value) => !value),
           },
@@ -176,6 +180,7 @@ export default function App() {
       enabled
       plugins={plugins}
       triggers={{ shake: true }}
+      floatingButton={env}
       theme={{ mode: 'system' }}
     >
       <SafeAreaView style={styles.root}>

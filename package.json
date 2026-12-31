@@ -82,6 +82,13 @@
       "require": "./lib/commonjs/actions/index.js",
       "default": "./lib/commonjs/actions/index.js"
     },
+    "./links": {
+      "types": "./lib/typescript/links/index.d.ts",
+      "react-native": "./src/links/index.ts",
+      "import": "./lib/module/links/index.js",
+      "require": "./lib/commonjs/links/index.js",
+      "default": "./lib/commonjs/links/index.js"
+    },
     "./storage": {
       "types": "./lib/typescript/storage/index.d.ts",
       "react-native": "./src/storage/index.ts",
@@ -142,6 +149,9 @@
       ],
       "actions": [
         "lib/typescript/actions/index.d.ts"
+      ],
+      "links": [
+        "lib/typescript/links/index.d.ts"
       ],
       "storage": [
         "lib/typescript/storage/index.d.ts"

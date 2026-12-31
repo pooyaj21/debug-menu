@@ -39,7 +39,7 @@ export function infoPlugin(options: InfoPluginOptions): DebugPlugin {
           ))}
         </Card>
         <Button
-          label="Copy all"
+          label="Share all"
           onPress={() => {
             void Share.share({ message: allText });
           }}

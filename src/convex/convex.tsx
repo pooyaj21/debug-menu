@@ -597,7 +597,7 @@ function DetailPage() {
           {json}
         </Text>
       </Card>
-      <Button label="Copy / Share JSON" onPress={() => shareText(json)} />
+      <Button label="Share JSON" onPress={() => shareText(json)} />
     </Page>
   );
 }

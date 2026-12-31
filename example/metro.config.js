@@ -15,8 +15,12 @@ config.watchFolders = [workspaceRoot];
 // The library root has its own react / react-native (dev deps). Block them so
 // the example's copies are the only ones bundled.
 config.resolver.blockList = [
-  new RegExp(`^${escape(path.join(workspaceRoot, 'node_modules', 'react'))}[/\\\\].*$`),
-  new RegExp(`^${escape(path.join(workspaceRoot, 'node_modules', 'react-native'))}[/\\\\].*$`),
+  new RegExp(
+    `^${escape(path.join(workspaceRoot, 'node_modules', 'react'))}[/\\\\].*$`,
+  ),
+  new RegExp(
+    `^${escape(path.join(workspaceRoot, 'node_modules', 'react-native'))}[/\\\\].*$`,
+  ),
 ];
 config.resolver.extraNodeModules = {
   react: path.resolve(projectRoot, 'node_modules/react'),

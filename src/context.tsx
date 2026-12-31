@@ -21,6 +21,7 @@ import {
   resolvePushTarget,
 } from './navigation/stack';
 import { DebugThemeProvider } from './theme/ThemeContext';
+import { FloatingButton } from './components/FloatingButton';
 import { HomePage } from './components/HomePage';
 import { useShakeTrigger } from './triggers/useShakeTrigger';
 import { getGestureHandler, getSafeArea, getScreens } from './optional';
@@ -52,6 +53,11 @@ export type DebugMenuProviderProps = {
    * a left-to-right debug menu; 'inherit' follows the app's direction.
    */
   direction?: DebugDirection;
+  /**
+   * Shows a draggable button over the app that opens the menu. `true` for a
+   * gear, or a short text such as the environment name. Off by default.
+   */
+  floatingButton?: boolean | string;
   children: ReactNode;
 };
 
@@ -68,6 +74,7 @@ export function DebugMenuProvider({
   theme,
   triggers,
   direction = 'ltr',
+  floatingButton,
   children,
 }: DebugMenuProviderProps) {
   if (!enabled) {
@@ -80,6 +87,7 @@ export function DebugMenuProvider({
       theme={theme}
       triggers={triggers}
       direction={direction}
+      floatingButton={floatingButton}
     >
       {children}
     </EnabledDebugMenuProvider>
@@ -91,12 +99,14 @@ function EnabledDebugMenuProvider({
   theme,
   triggers,
   direction,
+  floatingButton,
   children,
 }: {
   plugins: DebugPlugin[];
   theme?: DebugThemeConfig;
   triggers?: DebugTriggers;
   direction: DebugDirection;
+  floatingButton?: boolean | string;
   children: ReactNode;
 }) {
   // iOS only. On Android the overlay shares the app's window, where something
@@ -294,6 +304,16 @@ function EnabledDebugMenuProvider({
     <PluginsContext.Provider value={plugins}>
       <DebugMenuContext.Provider value={rootApi}>
         {children}
+        {floatingButton ? (
+          <DebugThemeProvider config={theme}>
+            <FloatingButton
+              label={
+                typeof floatingButton === 'string' ? floatingButton : undefined
+              }
+              onPress={() => open()}
+            />
+          </DebugThemeProvider>
+        ) : null}
         {screens ? (
           // Not inside <Modal>: a native stack there never gets view-controller
           // appearance callbacks, which on iOS 26 leaves its touches blocked.

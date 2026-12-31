@@ -48,7 +48,7 @@ export function getGestureHandler(): GestureHandlerModule | null {
 }
 
 // Rough insets for apps without react-native-safe-area-context.
-function useFallbackInsets(): Insets {
+function fallbackInsets(): Insets {
   if (Platform.OS === 'android') {
     return { top: StatusBar.currentHeight ?? 0, bottom: 0, left: 0, right: 0 };
   }
@@ -61,7 +61,12 @@ function useFallbackInsets(): Insets {
 
 const useInsetsImpl: () => Insets = safeArea
   ? safeArea.useSafeAreaInsets
-  : useFallbackInsets;
+  : fallbackInsets;
+
+/** Insets at launch. Needs no provider above, unlike `useSafeInsets`. */
+export function getInitialInsets(): Insets {
+  return safeArea?.initialWindowMetrics?.insets ?? fallbackInsets();
+}
 
 export function useSafeInsets(): Insets {
   return useInsetsImpl();

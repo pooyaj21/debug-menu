@@ -4,7 +4,7 @@ In-app **debug menu** for **Expo / React Native**. Pure JavaScript — no native
 
 - Own page stack, no react-navigation dependency. On iOS with `react-native-screens` installed it is a native stack: pages slide in from the right and swipe back from anywhere. On Android, and without it, a plain JS stack in a `<Modal>`
 - Safe-area aware via `react-native-safe-area-context` (approximate fallback insets without it)
-- Built-in plugins: log, analytics events, network, Convex, environment, feature flags, info, storage, bug report, actions
+- Built-in plugins: log, analytics events, network, Convex, environment, feature flags, info, storage, links, bug report, actions
 - Optional peers only: `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `expo-sensors`
 - Production exclusion via `withDebugMenu` → noop entry
 
@@ -168,6 +168,20 @@ storagePlugin({
 
 `onDeleteAllData` adds a **Delete all data** button, like "Clear data" in Android's app settings. After a confirmation it deletes every key of every store above, whatever `canDelete` says, then calls your function to reset what is still in memory. Stores without `removeItem`, files and data you don't list are not touched.
 
+### Links
+
+Type a link, or pick one from your list; the menu closes and the link opens:
+
+```tsx
+import { linksPlugin } from '@pj21/debug-menu/links';
+
+linksPlugin({
+  links: [{ label: 'Product', url: '/products/12' }],
+  // Default is Linking.openURL, for full URLs such as myapp://products/12.
+  open: (path) => router.push(path),
+});
+```
+
 ### Bug report
 
 ```tsx
@@ -213,6 +227,7 @@ In production (`withDebugMenu` → noop entry) `loggedWebSocket` is the plain `W
 | `/feature-flags` | `featureFlagsPlugin`                                                                           | Auto / On / Off overrides                                                                         |
 | `/info`          | `infoPlugin`                                                                                   | Key/value dump + share all                                                                        |
 | `/storage`       | `storagePlugin`                                                                                | View, edit or delete saved values; delete all data                                                |
+| `/links`         | `linksPlugin`                                                                                  | Open a deep link or route, typed or from a list                                                   |
 | `/report`        | `reportPlugin`, `buildReport`                                                                  | Shareable bug report: device, info, last API calls, error                                         |
 | `/actions`       | `actionsPlugin`                                                                                | Buttons (any color) in sections, optional confirm                                                 |
 
@@ -272,6 +287,8 @@ The menu is left-to-right by default, even in an RTL app. Pass `direction="rtl"`
 - **Shake** — `triggers={{ shake: true }}` uses `@pj21/debug-menu/shake` (lazy `expo-sensors`). Or pass `{ subscribe }` for a custom source. Core never statically imports `expo-sensors`.
 - **Tap** — `<DebugMenu.TapTrigger count={5} windowMs={600}>` (also exported as `TapTrigger`).
   For a row that takes a callback: `onPress: useTapTrigger({ count: 5 })`.
+
+- **Floating button** — off by default. `<DebugMenuProvider floatingButton>` shows a gear over the app; `floatingButton="Stage"` shows a text instead, e.g. the environment name. Drag it out of the way and it rests on the nearest side. Native modals cover it.
 
 ## Production exclusion via Metro
 

@@ -1,6 +1,7 @@
 import React, { type ReactNode, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
 import type {
+  DebugDirection,
   DebugMenuApi,
   DebugPlugin,
   DebugThemeConfig,
@@ -20,6 +21,8 @@ function NoopProvider({
   plugins?: DebugPlugin[];
   theme?: DebugThemeConfig;
   triggers?: DebugTriggers;
+  direction?: DebugDirection;
+  floatingButton?: boolean | string;
   children: ReactNode;
 }) {
   return <>{children}</>;
@@ -129,6 +132,10 @@ export function actionsPlugin(_options?: unknown) {
 
 export function storagePlugin(_options?: unknown) {
   return emptyPlugin('storage', 'Storage');
+}
+
+export function linksPlugin(_options?: unknown) {
+  return emptyPlugin('links', 'Open link');
 }
 
 export function reportPlugin(_options?: unknown) {

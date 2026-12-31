@@ -31,6 +31,7 @@ const EXPECTED_KEYS = [
   'infoPlugin',
   'actionsPlugin',
   'storagePlugin',
+  'linksPlugin',
   'reportPlugin',
   'buildReport',
   'subscribeToShake',
