@@ -1,6 +1,6 @@
 # @pj21/debug-menu
 
-## Unreleased
+## 2.0.0
 
 ### Major Changes
 
